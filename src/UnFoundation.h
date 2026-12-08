@@ -28,6 +28,8 @@ void un_list_add(UnStringList *list, const char *text);
 int un_list_count(UnStringList *list);
 const char *un_list_get(UnStringList *list, int index);
 void un_list_clear(UnStringList *list);
+//自然順（数字の並びを数値として比べる）で並べ替える。1, 2, 10 の順になる
+void un_list_sort_natural(UnStringList *list);
 
 //プログラム引数（UTF-8 の C 文字列として返す。0番はプログラム名）
 int un_arg_count(void);

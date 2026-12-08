@@ -59,6 +59,64 @@ void un_list_clear(UnStringList *list) {
 	list->count = 0;
 }
 
+//自然順比較。両方数字の位置では数字の並びを数値として比べる
+static int natural_compare(const char *a, const char *b) {
+	int zero_diff = 0;
+
+	while (*a != '\0' && *b != '\0') {
+		if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
+			//先行ゼロを数えておく（数値が同じときの順位付けに使う）
+			int a_zero = 0;
+			int b_zero = 0;
+			while (a[a_zero] == '0') a_zero++;
+			while (b[b_zero] == '0') b_zero++;
+			if (zero_diff == 0)
+				zero_diff = a_zero - b_zero;
+
+			const char *a_num = a + a_zero;
+			const char *b_num = b + b_zero;
+			int a_len = 0;
+			int b_len = 0;
+			while (a_num[a_len] >= '0' && a_num[a_len] <= '9') a_len++;
+			while (b_num[b_len] >= '0' && b_num[b_len] <= '9') b_len++;
+
+			//桁数が多い方が大きい
+			if (a_len != b_len)
+				return a_len - b_len;
+			//桁数が同じなら辞書順で数値順になる
+			for (int i = 0; i < a_len; i++) {
+				if (a_num[i] != b_num[i])
+					return (unsigned char)a_num[i] - (unsigned char)b_num[i];
+			}
+
+			a = a_num + a_len;
+			b = b_num + b_len;
+			continue;
+		}
+
+		if ((unsigned char)*a != (unsigned char)*b)
+			return (unsigned char)*a - (unsigned char)*b;
+		a++;
+		b++;
+	}
+
+	if (*a != '\0') return 1;
+	if (*b != '\0') return -1;
+	//数値としては同じ並び（01 と 1 等）は先行ゼロが少ない方を前にする
+	if (zero_diff != 0) return zero_diff;
+	return strcmp(a, b);
+}
+
+static int natural_compare_qsort(const void *a, const void *b) {
+	return natural_compare(*(char *const *)a, *(char *const *)b);
+}
+
+void un_list_sort_natural(UnStringList *list) {
+	if (list->count < 2)
+		return;
+	qsort(list->items, (size_t)list->count, sizeof(char *), natural_compare_qsort);
+}
+
 #ifdef _WIN32
 
 static char **win_args = NULL;

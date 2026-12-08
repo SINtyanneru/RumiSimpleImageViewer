@@ -162,6 +162,9 @@ void drop_callback(GLFWwindow *window, int count, const char **pathlp) {
 		if (pathlp[i] != NULL) un_list_add(shared_image->dd.path_list, pathlp[i]);
 	}
 
+	//ファイルマネージャーから渡る順は辞書順（1, 10, 11, ..., 2）になることがあるので自然順に直す
+	un_list_sort_natural(shared_image->dd.path_list);
+
 	pthread_mutex_unlock(&shared_image->dd.lock);
 }
 

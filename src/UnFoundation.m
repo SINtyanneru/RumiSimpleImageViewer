@@ -58,6 +58,16 @@ void un_list_clear(UnStringList *list) {
 	[list->array removeAllObjects];
 }
 
+//NSNumericSearch は数字の並びを数値として比べる自然順比較
+static NSComparisonResult natural_compare_func(id a, id b, void *context) {
+	return [(NSString *)a compare:(NSString *)b options:NSNumericSearch];
+}
+
+void un_list_sort_natural(UnStringList *list) {
+	un_ensure_pool();
+	[list->array sortUsingFunction:natural_compare_func context:NULL];
+}
+
 int un_arg_count(void) {
 	un_ensure_pool();
 	return (int)[[[NSProcessInfo processInfo] arguments] count];
