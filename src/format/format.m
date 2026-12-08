@@ -8,6 +8,7 @@
 #import "../platform.h"
 
 #import "png.h"
+#import "apng.h"
 #import "jpeg.h"
 #import "webp.h"
 #import "gif.h"
@@ -18,20 +19,6 @@
 #import "svg.h"
 
 static const uint8_t PNG_MAGIC[] = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
-
-typedef enum {
-	Image_Unknown,
-	Image_PNG,
-	Image_JPEG,
-	Image_WEBP,
-	Image_GIF,
-	Image_Video,
-	Image_MAG,
-	Image_MAKI,
-	Image_BMP,
-	Image_PI,
-	Image_SVG
-} ImageType;
 
 ImageType get_type(FILE *f) {
 	uint8_t header[12] = {0};
@@ -105,7 +92,11 @@ static Image *load_image_impl(const char *path, bool *want_fallback) {
 
 	switch (type) {
 		case Image_PNG: {
-			image = load_png(f);
+			image = load_apng(f);
+			if (image == NULL) {
+				rewind(f);
+				image = load_png(f);
+			}
 			break;
 		}
 
@@ -174,7 +165,7 @@ Image *load_image(const char *path) {
 	bool want_fallback = false;
 	Image *image = load_image_impl(path, &want_fallback);
 
-	if (image == NULL && want_fallback)
+	if (image == NULL)
 		image = make_fallback_image();
 
 	return image;

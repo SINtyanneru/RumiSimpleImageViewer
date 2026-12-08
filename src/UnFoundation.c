@@ -60,7 +60,7 @@ void un_list_clear(UnStringList *list) {
 }
 
 //自然順比較。両方数字の位置では数字の並びを数値として比べる
-static int natural_compare(const char *a, const char *b) {
+static int un_cmp_natural(const char *a, const char *b) {
 	int zero_diff = 0;
 
 	while (*a != '\0' && *b != '\0') {
@@ -107,15 +107,16 @@ static int natural_compare(const char *a, const char *b) {
 	return strcmp(a, b);
 }
 
-static int natural_compare_qsort(const void *a, const void *b) {
-	return natural_compare(*(char *const *)a, *(char *const *)b);
+static int un_cmp_text(const void *a, const void *b) {
+	return un_cmp_natural(*(const char **)a, *(const char **)b);
 }
 
-void un_list_sort_natural(UnStringList *list) {
+void un_list_sort(UnStringList *list) {
 	if (list->count < 2)
 		return;
-	qsort(list->items, (size_t)list->count, sizeof(char *), natural_compare_qsort);
+	qsort(list->items, (size_t)list->count, sizeof(char *), un_cmp_text);
 }
+
 
 #ifdef _WIN32
 

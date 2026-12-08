@@ -60,7 +60,7 @@ void un_list_clear(UnStringList *list) {
 }
 
 //自然順比較。両方数字の位置では数字の並びを数値として比べる（UnFoundation.c と同じ比較。Foundation を外すときにそのまま持っていけるよう素の C で書く）
-static int natural_compare(const char *a, const char *b) {
+static int un_cmp_natural(const char *a, const char *b) {
 	int zero_diff = 0;
 
 	while (*a != '\0' && *b != '\0') {
@@ -107,16 +107,16 @@ static int natural_compare(const char *a, const char *b) {
 	return strcmp(a, b);
 }
 
-static NSComparisonResult natural_compare_func(id a, id b, void *context) {
-	int diff = natural_compare([(NSString *)a UTF8String], [(NSString *)b UTF8String]);
+static NSComparisonResult un_cmp_text(id a, id b, void *context) {
+	int diff = un_cmp_natural([(NSString *)a UTF8String], [(NSString *)b UTF8String]);
 	if (diff < 0) return NSOrderedAscending;
 	if (diff > 0) return NSOrderedDescending;
 	return NSOrderedSame;
 }
 
-void un_list_sort_natural(UnStringList *list) {
+void un_list_sort(UnStringList *list) {
 	un_ensure_pool();
-	[list->array sortUsingFunction:natural_compare_func context:NULL];
+	[list->array sortUsingFunction:un_cmp_text context:NULL];
 }
 
 int un_arg_count(void) {
